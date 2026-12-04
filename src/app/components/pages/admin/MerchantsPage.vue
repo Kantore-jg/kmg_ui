@@ -6,7 +6,7 @@ import MerchantsTable from '../../merchants/MerchantsTable.vue';
 import MerchantViewDialog from '../../merchants/MerchantViewDialog.vue';
 import UserFormDialog from '../../users/UserFormDialog.vue';
 
-const { addUser, refreshAll } = useApp();
+const { addUser, updateUser, refreshAll } = useApp();
 const {
   scopedMerchants,
   findMarket,
@@ -18,6 +18,7 @@ const searchQuery = ref('');
 const viewOpen = ref(false);
 const formOpen = ref(false);
 const viewingMerchant = ref(null);
+const editingMerchant = ref(null);
 const createDraft = ref({ role: 'COMMERCANT' });
 
 const canAddMerchant = computed(() => isSuperAdmin.value || isMarketAdmin.value);
@@ -44,17 +45,23 @@ const openView = (merchant) => {
 };
 
 const openCreate = () => {
+  editingMerchant.value = null;
   createDraft.value = { role: 'COMMERCANT' };
   formOpen.value = true;
 };
 
-const handleCreate = async (payload) => {
-  const created = await addUser({
-    ...payload,
-    role: 'COMMERCANT',
-  });
-  if (created) {
+const openEdit = (merchant) => {
+  editingMerchant.value = { ...merchant, role: 'COMMERCANT' };
+  formOpen.value = true;
+};
+
+const handleSubmit = async (payload) => {
+  const saved = payload.id
+    ? await updateUser({ ...payload, role: 'COMMERCANT' })
+    : await addUser({ ...payload, role: 'COMMERCANT' });
+  if (saved) {
     formOpen.value = false;
+    editingMerchant.value = null;
     await refreshAll();
   }
 };
@@ -101,7 +108,7 @@ const handleCreate = async (payload) => {
         <MerchantsTable
           :merchants="filteredMerchants"
           :get-market-label="getMarketLabel"
-          @edit="openView"
+          @edit="openEdit"
         />
       </div>
     </div>
@@ -115,8 +122,8 @@ const handleCreate = async (payload) => {
     <UserFormDialog
       v-if="canAddMerchant"
       v-model:open="formOpen"
-      :user="createDraft"
-      @submit="handleCreate"
+      :user="editingMerchant || createDraft"
+      @submit="handleSubmit"
     />
   </div>
 </template>

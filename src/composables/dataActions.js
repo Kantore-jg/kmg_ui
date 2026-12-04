@@ -350,7 +350,7 @@ export function createDataActions(state) {
       return;
     }
     try {
-      await updatePlaceApi(place.placeId, placeToApi({
+      let updated = await updatePlaceApi(place.placeId, placeToApi({
         ...place,
         marketId: marketId || place.marketId,
         blockId: place.blockId,
@@ -360,8 +360,11 @@ export function createDataActions(state) {
         category: place.category || null,
       }));
       if (merchantId && status === PLACE_STATUS.OCCUPIED) {
-        await assignPlaceChief(place.placeId, merchantId);
+        updated = await assignPlaceChief(place.placeId, merchantId);
       }
+      state.places.value = state.places.value.map((current) =>
+        current.placeId === place.placeId ? updated : current,
+      );
       if (refreshPublicData) {
         await refreshPublicData();
       }
