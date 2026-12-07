@@ -82,6 +82,12 @@ const routes = [
         meta: { title: 'Loyers', roles: OWNER_CONSULT_ROLES },
       },
       {
+        path: 'history',
+        name: 'AdminHistory',
+        component: () => import('../app/components/pages/admin/HistoryPage.vue'),
+        meta: { title: 'Historique', roles: OWNER_CONSULT_ROLES },
+      },
+      {
         path: 'payment-methods',
         name: 'AdminPaymentMethods',
         component: () => import('../app/components/pages/admin/PaymentMethodsPage.vue'),

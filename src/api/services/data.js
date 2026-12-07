@@ -231,6 +231,14 @@ export async function deletePaymentMethod(id) {
   return mapPaymentMethod(extractData({ data }));
 }
 
+export async function fetchMarketActivities(params = {}) {
+  const response = await apiClient.get('/market-activities', { params });
+  return {
+    data: extractList(response),
+    meta: response.data?.meta || {},
+  };
+}
+
 export async function fetchRentSummary(params = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {

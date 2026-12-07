@@ -22,6 +22,7 @@ import {
   Printer,
   CalendarDays,
   Landmark,
+  History,
 } from 'lucide-vue-next';
 import Button from './ui/Button.vue';
 import Badge from './ui/Badge.vue';
@@ -159,6 +160,12 @@ const navigation = computed(() => {
       name: 'Rapports',
       icon: Printer,
       path: '/admin/reports',
+    });
+    items.push({
+      id: 'history',
+      name: 'Historique',
+      icon: History,
+      path: '/admin/history',
     });
   }
 
