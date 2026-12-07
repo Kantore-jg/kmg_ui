@@ -49,7 +49,7 @@ const routes = [
         path: 'places',
         name: 'AdminPlaces',
         component: () => import('../app/components/pages/admin/PlacesPage.vue'),
-        meta: { title: 'Emplacements', roles: OWNER_CONSULT_ROLES },
+        meta: { title: 'Emplacements', roles: [...OWNER_CONSULT_ROLES, 'COMMERCANT'] },
       },
       {
         path: 'merchants',

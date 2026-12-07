@@ -12,6 +12,7 @@ export function useAdminScope() {
     requests,
     receipts,
     users,
+    selectedAdminPlaceId,
   } = useApp();
 
   const isSuperAdmin = computed(() => currentUser.value.role === 'SUPER_ADMIN');
@@ -33,6 +34,15 @@ export function useAdminScope() {
       : null,
   );
 
+  const managedPlaces = computed(() => isMerchant.value
+    ? places.value.filter((place) => String(place.merchantId) === String(currentUser.value.id))
+    : []);
+  const selectedManagedPlace = computed(() =>
+    managedPlaces.value.find((place) => String(place.placeId || place.id) === String(selectedAdminPlaceId.value))
+      || managedPlaces.value[0]
+      || null,
+  );
+
   const scopedMarkets = computed(() => {
     if (assignedMarketId.value) {
       return markets.value.filter((m) => m.id == assignedMarketId.value);
@@ -40,11 +50,14 @@ export function useAdminScope() {
     return markets.value;
   });
 
-  const scopedPlaces = computed(() =>
-    places.value.filter(
+  const scopedPlaces = computed(() => {
+    if (isMerchant.value) {
+      return selectedManagedPlace.value ? [selectedManagedPlace.value] : [];
+    }
+    return places.value.filter(
       (p) => !assignedMarketId.value || p.marketId == assignedMarketId.value,
-    ),
-  );
+    );
+  });
 
   const scopedBlocks = computed(() =>
     blocks.value.filter(
@@ -178,6 +191,9 @@ export function useAdminScope() {
     assignedMarketId,
     assignedMerchantId,
     assignedMerchant,
+    managedPlaces,
+    selectedManagedPlace,
+    selectedAdminPlaceId,
     scopedMarkets,
     scopedPlaces,
     scopedBlocks,

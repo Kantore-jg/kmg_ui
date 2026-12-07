@@ -28,6 +28,7 @@ const {
   isMarketOwner,
   isMerchant,
   assignedMerchant,
+  selectedManagedPlace,
   scopedMerchants,
   scopedPendingRequests,
   scopedPendingReceipts,
@@ -82,9 +83,10 @@ onMounted(async () => {
 });
 
 const merchantPlaceLabel = computed(() => {
-  if (!assignedMerchant.value?.activePlaceNumber) return 'Non assigné';
-  return `Étal ${assignedMerchant.value.activePlaceNumber}`;
+  if (!selectedManagedPlace.value) return 'Non assigné';
+  return `Étal ${selectedManagedPlace.value.number || selectedManagedPlace.value.id}`;
 });
+const merchantExpectedRent = computed(() => Number(selectedManagedPlace.value?.block?.rentAmount || 0));
 
 const recentRequests = computed(() =>
   [...scopedRequests.value]
@@ -147,9 +149,10 @@ const formatAmount = (n) => Number(n || 0).toLocaleString('fr-FR');
       />
       <StatCard
         v-else
-        title="Mon emplacement"
-        :value="merchantPlaceLabel"
-        :icon="MapPin"
+        title="Loyer attendu"
+        :value="`${formatAmount(merchantExpectedRent)} BIF`"
+        :subtitle="merchantPlaceLabel"
+        :icon="CalendarDays"
         color="success"
       />
 

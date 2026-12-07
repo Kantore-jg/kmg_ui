@@ -48,6 +48,8 @@ const {
 const {
   isSuperAdmin,
   isMarketAdmin,
+  isMerchant,
+  selectedManagedPlace,
   scopedMarkets,
   scopedPlaces,
   scopedMerchants,
@@ -59,6 +61,8 @@ const {
 const { openPlacesPrint } = usePrintReport();
 
 const canManage = computed(() => isSuperAdmin.value || isMarketAdmin.value);
+const expectedRent = computed(() => Number(selectedManagedPlace.value?.block?.rentAmount || 0));
+const formatAmount = (amount) => amount.toLocaleString('fr-FR');
 
 const printMarketId = computed(() => {
   if (marketFilter.value !== 'all') return marketFilter.value;
@@ -226,7 +230,8 @@ const onCreateBlockFromPlace = (marketId) => {
   <div class="space-y-6">
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div>
-        
+        <h1 class="text-xl font-semibold">{{ isMerchant ? `Étal ${selectedManagedPlace?.number || ''}` : 'Emplacements' }}</h1>
+        <p v-if="isMerchant" class="text-sm text-muted-foreground mt-1">Loyer attendu : {{ formatAmount(expectedRent) }} BIF par mois</p>
       </div>
       <div class="flex flex-wrap gap-2">
         <Button variant="outline" class="rounded-full" @click="handlePrint">
@@ -250,6 +255,7 @@ const onCreateBlockFromPlace = (marketId) => {
 
     <div class="flex gap-1 p-1 bg-muted rounded-lg w-fit">
       <button
+        v-if="!isMerchant"
         type="button"
         :class="[
           'px-4 py-2 text-sm font-semibold rounded-md transition-colors',

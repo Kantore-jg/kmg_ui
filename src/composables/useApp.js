@@ -30,6 +30,7 @@ export function createAppState() {
   const selectedMerchantId = ref(null);
   const publicTab = ref('home');
   const adminActiveTab = ref('dashboard');
+  const selectedAdminPlaceId = ref(localStorage.getItem('akaguriro.adminPlaceId') || null);
   const toast = ref(null);
 
   const showToast = (message, type = 'success') => {
@@ -50,6 +51,8 @@ export function createAppState() {
     selectedMerchantId.value = null;
     publicTab.value = 'home';
     adminActiveTab.value = 'dashboard';
+    selectedAdminPlaceId.value = null;
+    localStorage.removeItem('akaguriro.adminPlaceId');
     publicSupplementalLoaded.value = false;
     saveUser(null);
   };
@@ -229,6 +232,7 @@ export function createAppState() {
     selectedMerchantId,
     publicTab,
     adminActiveTab,
+    selectedAdminPlaceId,
     publicSupplementalLoaded,
     toast,
     login,

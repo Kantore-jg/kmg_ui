@@ -38,12 +38,14 @@ import {
 const sidebarOpen = ref(true);
 const route = useRoute();
 const router = useRouter();
-const { currentUser, loading } = useApp();
+const { currentUser, loading, selectedAdminPlaceId } = useApp();
 const {
   isSuperAdmin,
   isMarketAdmin,
   isMarketOwner,
   isMerchant,
+  managedPlaces,
+  selectedManagedPlace,
   scopedPendingRequests,
   scopedPendingReceipts,
 } = useAdminScope();
@@ -130,6 +132,10 @@ const navigation = computed(() => {
     );
   }
 
+  if (isMerchant.value) {
+    items.push({ id: 'places', name: 'Mon emplacement', icon: MapPin, path: '/admin/places' });
+  }
+
   if (isSuperAdmin.value || isMarketAdmin.value || isMarketOwner.value) {
     items.push(
       {
@@ -188,6 +194,12 @@ const navigate = (path) => {
 
 const goToPortal = () => router.push('/');
 const goToProfile = () => router.push('/profile');
+const selectManagedPlace = (place) => {
+  const id = place.placeId || place.id;
+  selectedAdminPlaceId.value = String(id);
+  localStorage.setItem('akaguriro.adminPlaceId', String(id));
+  router.push('/admin/places');
+};
 </script>
 
 <template>
@@ -279,12 +291,26 @@ const goToProfile = () => router.push('/profile');
                 </Avatar>
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" class="w-56">
+            <DropdownMenuContent align="end" class="w-64">
               <DropdownMenuLabel>
                 <p class="font-medium">{{ currentUser.name }}</p>
                 <p class="text-xs text-muted-foreground font-normal">{{ roleLabel }}</p>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <template v-if="isMerchant && managedPlaces.length">
+                <DropdownMenuLabel class="text-xs text-muted-foreground">Mes emplacements</DropdownMenuLabel>
+                <DropdownMenuItem
+                  v-for="place in managedPlaces"
+                  :key="place.placeId || place.id"
+                  class="cursor-pointer"
+                  @click="selectManagedPlace(place)"
+                >
+                  <MapPin class="w-4 h-4 mr-2 shrink-0" />
+                  <span class="flex-1 truncate">Étal {{ place.number || place.id }}</span>
+                  <span v-if="selectedManagedPlace && String(selectedManagedPlace.placeId || selectedManagedPlace.id) === String(place.placeId || place.id)" class="text-primary text-xs">Actif</span>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </template>
               <DropdownMenuItem @click="goToProfile">
                 <User class="w-4 h-4 mr-2" />
                 Mon profil
