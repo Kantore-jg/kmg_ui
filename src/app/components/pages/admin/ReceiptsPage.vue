@@ -40,6 +40,7 @@ const {
 const searchQuery = ref('');
 const statusFilter = ref('all');
 const formOpen = ref(false);
+const submittingReceipt = ref(false);
 const canValidateReceipts = computed(() => !isMerchant.value && !isMarketOwner.value);
 
 const filteredReceipts = computed(() =>
@@ -77,8 +78,15 @@ const statusBadge = (status) => {
   return map[status] || { label: status, variant: 'secondary' };
 };
 
-const handleReceiptSubmit = (payload) => {
-  addPaymentReceipt(payload);
+const handleReceiptSubmit = async (payload) => {
+  if (submittingReceipt.value) return;
+  submittingReceipt.value = true;
+  try {
+    const receipt = await addPaymentReceipt(payload);
+    if (receipt) formOpen.value = false;
+  } finally {
+    submittingReceipt.value = false;
+  }
 };
 
 const merchantMarketName = computed(() => {
@@ -210,6 +218,7 @@ const formatRegistrationDate = (value) => {
     <ReceiptFormDialog
       v-if="isMerchant"
       v-model:open="formOpen"
+      :submitting="submittingReceipt"
       :merchant="assignedMerchant"
       :market-name="merchantMarketName"
       :market-id="assignedMerchant?.activeMarketId"

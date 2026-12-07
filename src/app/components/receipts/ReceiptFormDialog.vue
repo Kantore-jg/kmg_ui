@@ -25,6 +25,7 @@ import {
 
 const props = defineProps({
   open: { type: Boolean, default: false },
+  submitting: { type: Boolean, default: false },
   merchant: { type: Object, default: null },
   marketName: { type: String, default: '' },
   marketId: { type: [Number, String], default: null },
@@ -152,7 +153,6 @@ const handleSubmit = () => {
     amount: rentAmount.value,
     file: file.value,
   });
-  close();
 };
 </script>
 
@@ -237,7 +237,9 @@ const handleSubmit = () => {
 
         <DialogFooter>
           <Button type="button" variant="outline" @click="close">Annuler</Button>
-          <Button type="submit" :disabled="!file || !placeId || !paymentMethodId">Soumettre</Button>
+          <Button type="submit" :disabled="submitting || !file || !placeId || !paymentMethodId">
+            {{ submitting ? 'Envoi en cours…' : 'Soumettre' }}
+          </Button>
         </DialogFooter>
       </form>
     </DialogContent>
