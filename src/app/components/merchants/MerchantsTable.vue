@@ -50,7 +50,7 @@ function formatDate(value) {
           <td class="px-3 py-3 font-medium text-slate-800">{{ merchant.name }}</td>
           <td class="px-3 py-3 text-slate-700">{{ merchant.phone || '—' }}</td>
           <td class="px-3 py-3 text-slate-700">
-            {{ merchant.activePlaceNumber || merchant.activePlaceId || '—' }}
+            {{ merchant.placeNumbers?.length ? merchant.placeNumbers.join(', ') : (merchant.activePlaceNumber || merchant.activePlaceId || '—') }}
           </td>
           <td class="px-3 py-3 text-slate-700">
             {{ getMarketLabel(merchant.activeMarketId) }}

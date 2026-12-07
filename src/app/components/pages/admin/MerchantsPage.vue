@@ -6,7 +6,7 @@ import MerchantsTable from '../../merchants/MerchantsTable.vue';
 import MerchantViewDialog from '../../merchants/MerchantViewDialog.vue';
 import UserFormDialog from '../../users/UserFormDialog.vue';
 
-const { addUser, updateUser, refreshAll } = useApp();
+const { addUser, updateUser, refreshAll, places } = useApp();
 const {
   scopedMerchants,
   findMarket,
@@ -23,15 +23,29 @@ const createDraft = ref({ role: 'COMMERCANT' });
 
 const canAddMerchant = computed(() => isSuperAdmin.value || isMarketAdmin.value);
 
+const merchantsWithPlaces = computed(() => scopedMerchants.value.map((merchant) => {
+  const assignedPlaces = places.value
+    .filter((place) => String(place.merchantId) === String(merchant.id))
+    .map((place) => place.number || place.id)
+    .sort((a, b) => String(a).localeCompare(String(b), 'fr', { numeric: true }));
+
+  return {
+    ...merchant,
+    placeNumbers: assignedPlaces.length
+      ? assignedPlaces
+      : [merchant.activePlaceNumber || merchant.activePlaceId].filter(Boolean),
+  };
+}));
+
 const filteredMerchants = computed(() =>
-  scopedMerchants.value.filter((m) => {
+  merchantsWithPlaces.value.filter((m) => {
     const q = searchQuery.value.trim().toLowerCase();
     if (!q) return true;
     return (
       m.name.toLowerCase().includes(q)
       || String(m.id).includes(q)
       || (m.phone || '').toLowerCase().includes(q)
-      || (m.activePlaceNumber || '').toLowerCase().includes(q)
+      || m.placeNumbers.some((placeNumber) => String(placeNumber).toLowerCase().includes(q))
       || (m.email || '').toLowerCase().includes(q)
     );
   }),
