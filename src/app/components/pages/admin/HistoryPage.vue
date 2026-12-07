@@ -41,7 +41,9 @@ const eventLabels = {
   'rent.approved': 'Paiement validé',
   'rent.rejected': 'Paiement rejeté',
   'place.assigned': 'Place affectée',
-  'place.unassigned': 'Affectation retirée',
+  'place.mutated': 'Mutation de place',
+  'place.unassigned': 'Place libérée',
+  'place.maintenance': 'Place mise en maintenance',
 };
 
 const periodLabel = (data) => {
@@ -59,6 +61,16 @@ const eventDetails = (activity) => {
     if (period) details.push(period);
     if (data.reason) details.push(`Motif : ${data.reason}`);
     return details.join(' · ') || '—';
+  }
+
+  if (activity.event_type === 'place.mutated') {
+    return `Affectation transférée de ${data.previous_merchant_name || '—'} vers ${activity.subject_name || 'un commerçant'}`;
+  }
+
+  if (activity.event_type === 'place.maintenance') {
+    return data.previous_merchant_name
+      ? `Passée en maintenance après l'affectation à ${data.previous_merchant_name}`
+      : 'Place passée en maintenance';
   }
 
   if (activity.event_type === 'place.assigned') {

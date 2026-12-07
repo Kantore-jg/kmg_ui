@@ -65,6 +65,7 @@ export function mapPlace(p) {
     merchantId: p.chief?.id || null,
     category: p.category || '',
     marketId: p.market_id,
+    chiefAssignedAt: p.chief_assigned_at || null,
     qrCode: p.qr_code,
     latitude: p.latitude,
     longitude: p.longitude,
