@@ -34,6 +34,7 @@ const currentPage = ref(1);
 const perPage = ref(15);
 const totalActivities = ref(0);
 const lastPage = ref(1);
+const activeTab = ref('payments');
 
 const eventLabels = {
   'rent.submitted': 'Paiement soumis',
@@ -97,6 +98,7 @@ const loadActivities = async (page = 1) => {
     const result = await fetchMarketActivities({
       from: fromDate.value,
       to: toDate.value,
+      category: activeTab.value,
       page,
       per_page: perPage.value,
     });
@@ -122,6 +124,12 @@ const setRange = (days) => {
 
 const changePerPage = (value) => {
   perPage.value = value;
+  void loadActivities(1);
+};
+
+const selectTab = (tab) => {
+  if (activeTab.value === tab) return;
+  activeTab.value = tab;
   void loadActivities(1);
 };
 
@@ -159,6 +167,33 @@ onMounted(loadActivities);
     <p v-if="errorMessage" class="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
       {{ errorMessage }}
     </p>
+
+    <div class="flex w-fit gap-1 rounded-lg bg-muted p-1" role="tablist" aria-label="Type d'historique">
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'payments'"
+        :class="[
+          'rounded-md px-4 py-2 text-sm font-semibold transition-colors',
+          activeTab === 'payments' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+        ]"
+        @click="selectTab('payments')"
+      >
+        Paiements des loyers
+      </button>
+      <button
+        type="button"
+        role="tab"
+        :aria-selected="activeTab === 'assignments'"
+        :class="[
+          'rounded-md px-4 py-2 text-sm font-semibold transition-colors',
+          activeTab === 'assignments' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+        ]"
+        @click="selectTab('assignments')"
+      >
+        Affectations des places
+      </button>
+    </div>
 
     <Card class="bs-card border shadow-sm">
       <CardContent class="p-0">
