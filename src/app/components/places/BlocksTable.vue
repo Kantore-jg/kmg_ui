@@ -1,7 +1,9 @@
 <script setup>
+import { usePaginatedList } from '../../../composables/usePaginatedList.js';
 import { Pencil, Trash2, MoreHorizontal, LayoutGrid, Plus } from 'lucide-vue-next';
 import Badge from '../ui/Badge.vue';
 import Button from '../ui/Button.vue';
+import DataTablePagination from '../ui/DataTablePagination.vue';
 import {
   Table,
   TableBody,
@@ -19,11 +21,13 @@ import {
   DropdownMenuTrigger,
 } from '../ui/dropdown-menu';
 
-defineProps({
+const props = defineProps({
   blocks: { type: Array, required: true },
   getMarketName: { type: Function, required: true },
   readonly: { type: Boolean, default: false },
 });
+
+const pagination = usePaginatedList(() => props.blocks);
 
 const emit = defineEmits(['edit', 'delete', 'add-place']);
 </script>
@@ -47,7 +51,7 @@ const emit = defineEmits(['edit', 'delete', 'add-place']);
             Aucun bloc configuré. Créez un bloc pour organiser les emplacements.
           </TableCell>
         </TableRow>
-        <TableRow v-for="block in blocks" :key="block.id">
+        <TableRow v-for="block in pagination.pageItems.value" :key="block.id">
           <TableCell>
             <div class="flex items-center gap-2">
               <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -104,4 +108,14 @@ const emit = defineEmits(['edit', 'delete', 'add-place']);
       </TableBody>
     </Table>
   </div>
+  <DataTablePagination
+    :current-page="pagination.currentPage.value"
+    :last-page="pagination.lastPage.value"
+    :per-page="pagination.perPage.value"
+    :total="pagination.total.value"
+    :from="pagination.from.value"
+    :to="pagination.to.value"
+    @page-change="pagination.changePage"
+    @per-page-change="pagination.changePerPage"
+  />
 </template>

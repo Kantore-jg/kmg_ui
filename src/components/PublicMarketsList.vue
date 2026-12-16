@@ -5,6 +5,8 @@
 
 <script setup>
 import { ref, computed, watch } from 'vue';
+import { usePaginatedList } from '../composables/usePaginatedList.js';
+import DataTablePagination from '../app/components/ui/DataTablePagination.vue';
 import { useApp } from '../composables/useApp.js';
 import { usePublicNavigation } from '../composables/usePublicNavigation.js';
 import { MapPin, Search, ChevronRight, CheckCircle } from 'lucide-vue-next';
@@ -70,6 +72,7 @@ const filteredMarkets = computed(() =>
     return matchesSearch && matchesProvince && matchesCommune && matchesZone && matchesColline;
   })
 );
+const pagination = usePaginatedList(filteredMarkets);
 
 function resetFilters() {
   searchQuery.value = '';
@@ -160,7 +163,7 @@ function resetFilters() {
     </div>
     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
       <div
-        v-for="m in filteredMarkets"
+      v-for="m in pagination.pageItems.value"
         :key="m.id"
         class="bg-white rounded-3xl overflow-hidden border border-slate-100 shadow-sm hover:shadow-md transition-all p-5 flex flex-col md:flex-row gap-5 group"
       >
@@ -221,6 +224,18 @@ function resetFilters() {
 
       </div>
     </div>
+
+    <DataTablePagination
+      v-if="filteredMarkets.length"
+      :current-page="pagination.currentPage.value"
+      :last-page="pagination.lastPage.value"
+      :per-page="pagination.perPage.value"
+      :total="pagination.total.value"
+      :from="pagination.from.value"
+      :to="pagination.to.value"
+      @page-change="pagination.changePage"
+      @per-page-change="pagination.changePerPage"
+    />
 
     
 

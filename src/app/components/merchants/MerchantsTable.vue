@@ -1,8 +1,13 @@
 <script setup>
-defineProps({
+import { usePaginatedList } from '../../../composables/usePaginatedList.js';
+import DataTablePagination from '../ui/DataTablePagination.vue';
+
+const props = defineProps({
   merchants: { type: Array, required: true },
   getMarketLabel: { type: Function, required: true },
 });
+
+const pagination = usePaginatedList(() => props.merchants);
 
 const emit = defineEmits(['edit']);
 
@@ -41,11 +46,11 @@ function formatDate(value) {
           </td>
         </tr>
         <tr
-          v-for="(merchant, index) in merchants"
+          v-for="(merchant, index) in pagination.pageItems.value"
           :key="merchant.id"
           class="border-b border-slate-100 hover:bg-slate-50/80"
         >
-          <td class="px-3 py-3 text-slate-500">{{ index + 1 }}</td>
+          <td class="px-3 py-3 text-slate-500">{{ pagination.from.value + index }}</td>
           <td class="px-3 py-3 font-medium text-slate-700">{{ merchant.id }}</td>
           <td class="px-3 py-3 font-medium text-slate-800">{{ merchant.name }}</td>
           <td class="px-3 py-3 text-slate-700">{{ merchant.phone || '—' }}</td>
@@ -71,4 +76,14 @@ function formatDate(value) {
       </tbody>
     </table>
   </div>
+  <DataTablePagination
+    :current-page="pagination.currentPage.value"
+    :last-page="pagination.lastPage.value"
+    :per-page="pagination.perPage.value"
+    :total="pagination.total.value"
+    :from="pagination.from.value"
+    :to="pagination.to.value"
+    @page-change="pagination.changePage"
+    @per-page-change="pagination.changePerPage"
+  />
 </template>

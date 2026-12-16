@@ -1,7 +1,9 @@
 <script setup>
+import { usePaginatedList } from '../../../composables/usePaginatedList.js';
 import { CheckCircle, XCircle } from 'lucide-vue-next';
 import Badge from '../ui/Badge.vue';
 import Button from '../ui/Button.vue';
+import DataTablePagination from '../ui/DataTablePagination.vue';
 import {
   Table,
   TableBody,
@@ -11,12 +13,14 @@ import {
   TableRow,
 } from '../ui/table';
 
-defineProps({
+const props = defineProps({
   requests: { type: Array, required: true },
   markets: { type: Array, default: () => [] },
   loading: { type: Boolean, default: false },
   readonly: { type: Boolean, default: false },
 });
+
+const pagination = usePaginatedList(() => props.requests);
 
 const emit = defineEmits(['approve', 'reject']);
 
@@ -63,7 +67,7 @@ function getCategories(item) {
           </TableCell>
         </TableRow>
 
-        <TableRow v-for="item in requests" :key="item.id">
+        <TableRow v-for="item in pagination.pageItems.value" :key="item.id">
           <TableCell class="whitespace-normal align-top">
             <div class="space-y-1 min-w-0">
               <p class="font-medium text-sm text-foreground truncate">
@@ -134,4 +138,14 @@ function getCategories(item) {
       </TableBody>
     </Table>
   </div>
+  <DataTablePagination
+    :current-page="pagination.currentPage.value"
+    :last-page="pagination.lastPage.value"
+    :per-page="pagination.perPage.value"
+    :total="pagination.total.value"
+    :from="pagination.from.value"
+    :to="pagination.to.value"
+    @page-change="pagination.changePage"
+    @per-page-change="pagination.changePerPage"
+  />
 </template>

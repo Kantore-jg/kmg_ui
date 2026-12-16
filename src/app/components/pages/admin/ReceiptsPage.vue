@@ -3,6 +3,7 @@ import { ref, computed } from 'vue';
 import { Coins, Plus, Search, ExternalLink } from 'lucide-vue-next';
 import { useApp } from '../../../../composables/useApp.js';
 import { useAdminScope } from '../../../../composables/useAdminScope.js';
+import { usePaginatedList } from '../../../../composables/usePaginatedList.js';
 import PageHeader from '../../layout/PageHeader.vue';
 import FilterBar from '../../layout/FilterBar.vue';
 import StatCard from '../../StatCard.vue';
@@ -10,6 +11,7 @@ import ReceiptFormDialog from '../../receipts/ReceiptFormDialog.vue';
 import Badge from '../../ui/Badge.vue';
 import Button from '../../ui/Button.vue';
 import Input from '../../ui/Input.vue';
+import DataTablePagination from '../../ui/DataTablePagination.vue';
 import { Card, CardContent } from '../../ui/card';
 import {
   Table,
@@ -54,6 +56,7 @@ const filteredReceipts = computed(() =>
     return matchesQuery && matchesStatus;
   }),
 );
+const pagination = usePaginatedList(filteredReceipts);
 
 const pendingCount = computed(() =>
   scopedReceipts.value.filter((r) => r.status === 'pending').length,
@@ -178,7 +181,7 @@ const formatRegistrationDate = (value) => {
               Aucun reçu enregistré.
             </TableCell>
           </TableRow>
-          <TableRow v-for="r in filteredReceipts" :key="r.id">
+          <TableRow v-for="r in pagination.pageItems.value" :key="r.id">
             <TableCell class="font-medium">{{ r.merchantName }}</TableCell>
             <TableCell>{{ r.month }}</TableCell>
             <TableCell>{{ formatRegistrationDate(r.submittedDate) }}</TableCell>
@@ -213,6 +216,16 @@ const formatRegistrationDate = (value) => {
           </TableRow>
         </TableBody>
       </Table>
+      <DataTablePagination
+        :current-page="pagination.currentPage.value"
+        :last-page="pagination.lastPage.value"
+        :per-page="pagination.perPage.value"
+        :total="pagination.total.value"
+        :from="pagination.from.value"
+        :to="pagination.to.value"
+        @page-change="pagination.changePage"
+        @per-page-change="pagination.changePerPage"
+      />
     </div>
 
     <ReceiptFormDialog

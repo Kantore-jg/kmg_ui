@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { CalendarDays, Coins, ExternalLink, Landmark } from 'lucide-vue-next';
 import { useApp } from '../../../../composables/useApp.js';
 import { useAdminScope } from '../../../../composables/useAdminScope.js';
+import { usePaginatedList } from '../../../../composables/usePaginatedList.js';
 import {
   fetchRentSummary,
   fetchPaymentMethods,
@@ -13,6 +14,7 @@ import { getErrorMessage } from '../../../../api/client.js';
 import PageHeader from '../../layout/PageHeader.vue';
 import FilterBar from '../../layout/FilterBar.vue';
 import StatCard from '../../StatCard.vue';
+import DataTablePagination from '../../ui/DataTablePagination.vue';
 import Badge from '../../ui/Badge.vue';
 import Button from '../../ui/Button.vue';
 import {
@@ -90,6 +92,7 @@ const places = computed(() => {
   if (statusFilter.value === 'all') return rows;
   return rows.filter((row) => row.status === statusFilter.value);
 });
+const pagination = usePaginatedList(places);
 
 const statusMeta = (status) => {
   const map = {
@@ -285,7 +288,7 @@ const handleReject = async (receiptId) => {
               Aucune place occupée pour cette période.
             </TableCell>
           </TableRow>
-          <TableRow v-for="row in places" :key="row.place_id">
+          <TableRow v-for="row in pagination.pageItems.value" :key="row.place_id">
             <TableCell class="font-medium">{{ row.place_number }}</TableCell>
             <TableCell>{{ row.block_name || '—' }}</TableCell>
             <TableCell>{{ row.merchant_name || '—' }}</TableCell>
@@ -323,6 +326,16 @@ const handleReject = async (receiptId) => {
           </TableRow>
         </TableBody>
       </Table>
+      <DataTablePagination
+        :current-page="pagination.currentPage.value"
+        :last-page="pagination.lastPage.value"
+        :per-page="pagination.perPage.value"
+        :total="pagination.total.value"
+        :from="pagination.from.value"
+        :to="pagination.to.value"
+        @page-change="pagination.changePage"
+        @per-page-change="pagination.changePerPage"
+      />
     </div>
   </div>
 </template>

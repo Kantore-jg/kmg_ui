@@ -1,8 +1,10 @@
 <script setup>
+import { usePaginatedList } from '../../../composables/usePaginatedList.js';
 import { UserCog, MoreHorizontal, Pencil, Trash2, Shield } from 'lucide-vue-next';
 import Badge from '../ui/Badge.vue';
 import Button from '../ui/Button.vue';
 import Switch from '../ui/Switch.vue';
+import DataTablePagination from '../ui/DataTablePagination.vue';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import {
   Table,
@@ -23,11 +25,13 @@ import {
 
 import { sameId } from '../../../utils/ids.js';
 
-defineProps({
+const props = defineProps({
   users: { type: Array, required: true },
   currentUserId: { type: [Number, String], default: null },
   loading: { type: Boolean, default: false },
 });
+
+const pagination = usePaginatedList(() => props.users);
 
 const emit = defineEmits(['edit', 'delete', 'toggle-active']);
 
@@ -65,7 +69,7 @@ const initials = (name) => (name || 'U').substring(0, 2).toUpperCase();
             Aucun utilisateur trouvé.
           </TableCell>
         </TableRow>
-        <TableRow v-for="user in users" :key="user.id">
+        <TableRow v-for="user in pagination.pageItems.value" :key="user.id">
           <TableCell>
             <div class="flex items-center gap-3">
               <Avatar class="w-9 h-9">
@@ -134,4 +138,14 @@ const initials = (name) => (name || 'U').substring(0, 2).toUpperCase();
       </TableBody>
     </Table>
   </div>
+  <DataTablePagination
+    :current-page="pagination.currentPage.value"
+    :last-page="pagination.lastPage.value"
+    :per-page="pagination.perPage.value"
+    :total="pagination.total.value"
+    :from="pagination.from.value"
+    :to="pagination.to.value"
+    @page-change="pagination.changePage"
+    @per-page-change="pagination.changePerPage"
+  />
 </template>

@@ -12,9 +12,11 @@ import {
   CalendarDays,
 } from 'lucide-vue-next';
 import { useAdminScope } from '../../../../composables/useAdminScope.js';
+import { usePaginatedList } from '../../../../composables/usePaginatedList.js';
 import { fetchRentSummary } from '../../../../api/services/data.js';
 import PageHeader from '../../layout/PageHeader.vue';
 import StatCard from '../../StatCard.vue';
+import DataTablePagination from '../../ui/DataTablePagination.vue';
 import WeeklyBarChart from '../../dashboard/WeeklyBarChart.vue';
 import PaymentDonutChart from '../../dashboard/PaymentDonutChart.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '../../ui/card';
@@ -42,6 +44,7 @@ const {
   scopedRequests,
   findMarket,
 } = useAdminScope();
+const marketOccupationPagination = usePaginatedList(() => scopedMarketOccupation.value);
 
 const rentSummary = ref(null);
 const bankColors = ['#2e7d32', '#1565c0', '#f9a825', '#6a1b9a', '#00838f', '#e53935'];
@@ -192,7 +195,7 @@ const formatAmount = (n) => Number(n || 0).toLocaleString('fr-FR');
         </CardHeader>
         <CardContent class="space-y-4">
           <div
-            v-for="market in scopedMarketOccupation"
+            v-for="market in marketOccupationPagination.pageItems.value"
             :key="market.id"
             class="space-y-2"
           >
@@ -209,6 +212,16 @@ const formatAmount = (n) => Number(n || 0).toLocaleString('fr-FR');
               />
             </div>
           </div>
+          <DataTablePagination
+            :current-page="marketOccupationPagination.currentPage.value"
+            :last-page="marketOccupationPagination.lastPage.value"
+            :per-page="marketOccupationPagination.perPage.value"
+            :total="marketOccupationPagination.total.value"
+            :from="marketOccupationPagination.from.value"
+            :to="marketOccupationPagination.to.value"
+            @page-change="marketOccupationPagination.changePage"
+            @per-page-change="marketOccupationPagination.changePerPage"
+          />
           <p v-if="!scopedMarketOccupation.length" class="text-sm text-muted-foreground">
             Aucun marché dans votre périmètre.
           </p>

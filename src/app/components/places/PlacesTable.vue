@@ -1,7 +1,9 @@
 <script setup>
+import { usePaginatedList } from '../../../composables/usePaginatedList.js';
 import { MoreHorizontal, Pencil, Settings2, Trash2 } from 'lucide-vue-next';
 import Badge from '../ui/Badge.vue';
 import Button from '../ui/Button.vue';
+import DataTablePagination from '../ui/DataTablePagination.vue';
 import {
   Table,
   TableBody,
@@ -18,12 +20,14 @@ import {
 } from '../ui/dropdown-menu';
 import { placeStatusBadgeVariant, placeStatusLabel } from '../../../utils/placeStatus.js';
 
-defineProps({
+const props = defineProps({
   places: { type: Array, required: true },
   getMerchant: { type: Function, required: true },
   getMarketName: { type: Function, required: true },
   readonly: { type: Boolean, default: false },
 });
+
+const pagination = usePaginatedList(() => props.places);
 
 const emit = defineEmits(['assign', 'edit', 'delete']);
 
@@ -50,7 +54,7 @@ const statusLabel = placeStatusLabel;
             Aucun emplacement trouvé.
           </TableCell>
         </TableRow>
-        <TableRow v-for="place in places" :key="place.id + place.marketId">
+        <TableRow v-for="place in pagination.pageItems.value" :key="place.id + place.marketId">
           <TableCell class="font-medium">{{ place.id }}</TableCell>
           <TableCell class="text-sm text-muted-foreground">
             {{ place.blockName }} · {{ place.rowName }}
@@ -104,4 +108,14 @@ const statusLabel = placeStatusLabel;
       </TableBody>
     </Table>
   </div>
+  <DataTablePagination
+    :current-page="pagination.currentPage.value"
+    :last-page="pagination.lastPage.value"
+    :per-page="pagination.perPage.value"
+    :total="pagination.total.value"
+    :from="pagination.from.value"
+    :to="pagination.to.value"
+    @page-change="pagination.changePage"
+    @per-page-change="pagination.changePerPage"
+  />
 </template>

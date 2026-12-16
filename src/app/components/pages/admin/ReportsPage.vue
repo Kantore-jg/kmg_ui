@@ -9,10 +9,12 @@ import {
 } from 'lucide-vue-next';
 import { useApp } from '../../../../composables/useApp.js';
 import { useAdminScope } from '../../../../composables/useAdminScope.js';
+import { usePaginatedList } from '../../../../composables/usePaginatedList.js';
 import { getAdministrativeLocationLabel } from '../../../../utils/burundiLocations.js';
 import { sameId } from '../../../../utils/ids.js';
 import { downloadCsvReport } from '../../../../utils/reportExport.js';
 import Button from '../../ui/Button.vue';
+import DataTablePagination from '../../ui/DataTablePagination.vue';
 import Badge from '../../ui/Badge.vue';
 import PageHeader from '../../layout/PageHeader.vue';
 import StatCard from '../../StatCard.vue';
@@ -45,7 +47,6 @@ const {
 
 const activeTab = ref('markets');
 const marketFilter = ref('all');
-const previewLimit = 8;
 
 const selectedMarketId = computed(() => {
   if (isSuperAdmin.value) {
@@ -159,7 +160,6 @@ const buildSection = ({ key, label, icon, description, filename, columns, rows }
   filename,
   columns,
   rows,
-  previewRows: rows.slice(0, previewLimit),
   count: rows.length,
 });
 
@@ -233,6 +233,13 @@ const reportSections = computed(() => {
     }),
   ];
 });
+
+const sectionPagination = Object.fromEntries(
+  ['markets', 'places', 'blocks', 'merchants'].map((key) => [
+    key,
+    usePaginatedList(() => reportSections.value.find((section) => section.key === key)?.rows || []),
+  ]),
+);
 
 const selectedMarketCount = computed(() => {
   if (selectedMarketId.value) return 1;
@@ -354,7 +361,7 @@ const exportSection = (section) => {
                     </tr>
                   </thead>
                   <tbody>
-                    <tr v-if="!section.previewRows.length">
+                    <tr v-if="!section.rows.length">
                       <td
                         :colspan="section.columns.length"
                         class="px-4 py-8 text-center text-muted-foreground"
@@ -363,7 +370,7 @@ const exportSection = (section) => {
                       </td>
                     </tr>
                     <tr
-                      v-for="row in section.previewRows"
+                      v-for="row in sectionPagination[section.key].pageItems.value"
                       :key="row.id"
                       class="border-t border-border/70"
                     >
@@ -380,9 +387,16 @@ const exportSection = (section) => {
               </div>
             </div>
 
-            <p v-if="section.rows.length > section.previewRows.length" class="mt-3 text-xs text-muted-foreground">
-              Aperçu limité aux {{ section.previewRows.length }} premières lignes. L’export contient l’ensemble des données.
-            </p>
+            <DataTablePagination
+              :current-page="sectionPagination[section.key].currentPage.value"
+              :last-page="sectionPagination[section.key].lastPage.value"
+              :per-page="sectionPagination[section.key].perPage.value"
+              :total="sectionPagination[section.key].total.value"
+              :from="sectionPagination[section.key].from.value"
+              :to="sectionPagination[section.key].to.value"
+              @page-change="sectionPagination[section.key].changePage"
+              @per-page-change="sectionPagination[section.key].changePerPage"
+            />
           </CardContent>
         </Card>
       </TabsContent>

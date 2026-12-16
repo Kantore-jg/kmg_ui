@@ -3,6 +3,7 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { Plus, Search, Landmark } from 'lucide-vue-next';
 import { useApp } from '../../../../composables/useApp.js';
 import { useAdminScope } from '../../../../composables/useAdminScope.js';
+import { usePaginatedList } from '../../../../composables/usePaginatedList.js';
 import {
   fetchPaymentMethods,
   createPaymentMethod,
@@ -15,6 +16,7 @@ import FilterBar from '../../layout/FilterBar.vue';
 import StatCard from '../../StatCard.vue';
 import Button from '../../ui/Button.vue';
 import Input from '../../ui/Input.vue';
+import DataTablePagination from '../../ui/DataTablePagination.vue';
 import Label from '../../ui/Label.vue';
 import Badge from '../../ui/Badge.vue';
 import Switch from '../../ui/Switch.vue';
@@ -79,6 +81,7 @@ const filteredMethods = computed(() =>
     return matchesQuery && matchesMarket;
   }),
 );
+const pagination = usePaginatedList(filteredMethods);
 
 const activeCount = computed(() => methods.value.filter((m) => m.isActive).length);
 
@@ -219,7 +222,7 @@ const marketName = (id) => markets.value.find((m) => m.id == id)?.name || '—';
               Aucun moyen de paiement.
             </TableCell>
           </TableRow>
-          <TableRow v-for="m in filteredMethods" :key="m.id">
+          <TableRow v-for="m in pagination.pageItems.value" :key="m.id">
             <TableCell class="font-medium">{{ m.name }}</TableCell>
             <TableCell>{{ typeLabels[m.type] || m.type }}</TableCell>
             <TableCell>{{ m.accountNumber || '—' }}</TableCell>
@@ -246,6 +249,16 @@ const marketName = (id) => markets.value.find((m) => m.id == id)?.name || '—';
           </TableRow>
         </TableBody>
       </Table>
+      <DataTablePagination
+        :current-page="pagination.currentPage.value"
+        :last-page="pagination.lastPage.value"
+        :per-page="pagination.perPage.value"
+        :total="pagination.total.value"
+        :from="pagination.from.value"
+        :to="pagination.to.value"
+        @page-change="pagination.changePage"
+        @per-page-change="pagination.changePerPage"
+      />
     </div>
 
     <Dialog :open="formOpen" @update:open="formOpen = $event">

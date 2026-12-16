@@ -1,6 +1,8 @@
 <script setup>
 import { ref, computed } from 'vue';
 import { MessageCircle } from 'lucide-vue-next';
+import { usePaginatedList } from '../composables/usePaginatedList.js';
+import DataTablePagination from '../app/components/ui/DataTablePagination.vue';
 import { sameId } from '../utils/ids.js';
 import { getAdministrativeLocationLabel } from '../utils/burundiLocations.js';
 import { useApp } from '../composables/useApp.js';
@@ -35,6 +37,7 @@ const filteredMerchants = computed(() =>
     );
   }),
 );
+const pagination = usePaginatedList(filteredMerchants);
 
 function formatDate(value) {
   if (!value) return '—';
@@ -109,11 +112,11 @@ function contactWhatsapp(merchant) {
                 </td>
               </tr>
               <tr
-                v-for="(merchant, index) in filteredMerchants"
+                v-for="(merchant, index) in pagination.pageItems.value"
                 :key="merchant.id"
                 class="border-b border-slate-100 hover:bg-slate-50/80"
               >
-                <td class="px-3 py-3 text-slate-500">{{ index + 1 }}</td>
+                <td class="px-3 py-3 text-slate-500">{{ pagination.from.value + index }}</td>
                 <td class="px-3 py-3 font-medium text-slate-700">{{ merchant.id }}</td>
                 <td class="px-3 py-3 font-medium text-slate-800">{{ merchant.name }}</td>
                 <td class="px-3 py-3 text-slate-700">{{ merchant.phone || '—' }}</td>
@@ -140,6 +143,16 @@ function contactWhatsapp(merchant) {
             </tbody>
           </table>
         </div>
+        <DataTablePagination
+          :current-page="pagination.currentPage.value"
+          :last-page="pagination.lastPage.value"
+          :per-page="pagination.perPage.value"
+          :total="pagination.total.value"
+          :from="pagination.from.value"
+          :to="pagination.to.value"
+          @page-change="pagination.changePage"
+          @per-page-change="pagination.changePerPage"
+        />
       </div>
     </div>
   </div>
