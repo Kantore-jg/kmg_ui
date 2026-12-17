@@ -1,9 +1,10 @@
 <script setup>
-import { ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { MapPin } from 'lucide-vue-next';
 import Button from '../ui/Button.vue';
 import Label from '../ui/Label.vue';
 import Input from '../ui/Input.vue';
+import SearchableSelect from '../ui/SearchableSelect.vue';
 import {
   Dialog,
   DialogContent,
@@ -32,6 +33,15 @@ const emit = defineEmits(['update:open', 'submit']);
 
 const merchantId = ref('all_free');
 const status = ref(PLACE_STATUS.AVAILABLE);
+
+const merchantOptions = computed(() => [
+  { value: 'all_free', label: 'Aucun (libérer l\'étal)', searchText: 'libérer libre aucun' },
+  ...props.merchants.map((merchant) => ({
+    value: String(merchant.id),
+    label: merchant.name,
+    searchText: `${merchant.name} ${merchant.phone || ''} ${merchant.email || ''} ${merchant.category || ''} ${merchant.id}`,
+  })),
+]);
 
 watch(
   () => props.open,
@@ -71,7 +81,7 @@ const handleSubmit = () => {
 
 <template>
   <Dialog :open="open" @update:open="emit('update:open', $event)">
-    <DialogContent class="sm:max-w-md" v-if="place">
+    <DialogContent class="w-[calc(100vw-2rem)] min-w-0 overflow-x-hidden sm:max-w-md" v-if="place">
       <DialogHeader>
         <DialogTitle class="flex items-center gap-2">
           <MapPin class="w-5 h-5 text-primary" />
@@ -82,28 +92,24 @@ const handleSubmit = () => {
         </DialogDescription>
       </DialogHeader>
 
-      <form @submit.prevent="handleSubmit" class="space-y-4">
-        <div class="space-y-1.5">
+      <form @submit.prevent="handleSubmit" class="w-full min-w-0 space-y-4">
+        <div class="min-w-0 space-y-1.5">
           <Label>Code de l'emplacement</Label>
           <Input :model-value="place.id" readonly class="bg-slate-50" />
         </div>
 
-        <div class="space-y-1.5">
+        <div class="min-w-0 space-y-1.5">
           <Label>Commerçant assigné</Label>
-          <Select v-model="merchantId">
-            <SelectTrigger>
-              <SelectValue placeholder="Choisir un commerçant" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all_free">Aucun (libérer l'étal)</SelectItem>
-              <SelectItem v-for="m in merchants" :key="m.id" :value="m.id">
-                {{ m.name }} ({{ m.category }})
-              </SelectItem>
-            </SelectContent>
-          </Select>
+          <SearchableSelect
+            v-model="merchantId"
+            :options="merchantOptions"
+            placeholder="Choisir un commerçant"
+            search-placeholder="Sélectionner ou rechercher un commerçant"
+            empty-text="Aucun commerçant trouvé."
+          />
         </div>
 
-        <div class="space-y-1.5">
+        <div class="min-w-0 space-y-1.5">
           <Label>Statut technique</Label>
           <Select v-model="status">
             <SelectTrigger>

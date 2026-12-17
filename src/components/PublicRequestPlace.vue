@@ -23,6 +23,7 @@ const candidatePhone = ref(currentUser.value?.phone || '');
 const activity = ref('');
 const selectedBlockId = ref('');
 const selectedPlaceId = ref('');
+const placeSearch = ref('');
 const description = ref('');
 const submitting = ref(false);
 
@@ -36,6 +37,16 @@ const selectedMarket = computed(() => markets.value[0] || null);
 const selectedPlace = computed(() =>
   places.value.find((p) => String(p.placeId) === String(selectedPlaceId.value)) || null,
 );
+
+const filteredAvailablePlaces = computed(() => {
+  const query = placeSearch.value.trim().toLowerCase();
+  if (!query) return places.value;
+  const matches = places.value.filter((place) =>
+    `${place.number || ''} ${place.id || ''} ${place.blockName || ''}`.toLowerCase().includes(query),
+  );
+  const selected = places.value.find((place) => String(place.placeId) === String(selectedPlaceId.value));
+  return selected && !matches.includes(selected) ? [selected, ...matches] : matches;
+});
 
 const placeOccupied = computed(() =>
   Boolean(selectedPlace.value) && !isPlaceAvailable(selectedPlace.value.status),
@@ -96,6 +107,7 @@ async function loadBlocks(marketId) {
 async function loadAvailablePlaces(marketId, blockId) {
   places.value = [];
   selectedPlaceId.value = '';
+  placeSearch.value = '';
 
   if (!marketId || !blockId) return;
 
@@ -296,6 +308,13 @@ async function handleSubmit(e) {
             <label class="block text-[11px] font-semibold uppercase tracking-wide text-slate-600">
               Place (disponibles)
             </label>
+            <input
+              v-model="placeSearch"
+              type="search"
+              placeholder="Rechercher un numéro de place..."
+              :disabled="!places.length"
+              class="w-full h-9 rounded-sm border border-slate-300 bg-white px-3 text-sm text-slate-800 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30 disabled:bg-slate-50"
+            />
             <div class="relative">
               <select
                 v-model="selectedPlaceId"
@@ -316,7 +335,7 @@ async function handleSubmit(e) {
                   }}
                 </option>
                 <option
-                  v-for="p in places"
+                  v-for="p in filteredAvailablePlaces"
                   :key="p.placeId"
                   :value="String(p.placeId)"
                 >
