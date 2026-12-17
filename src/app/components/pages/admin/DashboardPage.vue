@@ -38,13 +38,13 @@ const {
   scopedTotalPlaces,
   scopedFreePlaces,
   scopedOccupationRate,
-  scopedMarketOccupation,
+  scopedBlockOccupation,
   scopedWeeklyReceiptActivity,
   scopedReceiptStatusBreakdown,
   scopedRequests,
   findMarket,
 } = useAdminScope();
-const marketOccupationPagination = usePaginatedList(() => scopedMarketOccupation.value);
+const blockOccupationPagination = usePaginatedList(() => scopedBlockOccupation.value);
 
 const rentSummary = ref(null);
 const bankColors = ['#2e7d32', '#1565c0', '#f9a825', '#6a1b9a', '#00838f', '#e53935'];
@@ -190,40 +190,40 @@ const formatAmount = (n) => Number(n || 0).toLocaleString('fr-FR');
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card v-if="!isMerchant" class="bs-card border shadow-sm">
         <CardHeader>
-          <CardTitle class="text-base">Occupation par marché</CardTitle>
-          <p class="text-sm text-muted-foreground">Taux d'occupation des emplacements</p>
+          <CardTitle class="text-base">Occupation par bloc</CardTitle>
+          <p class="text-sm text-muted-foreground">Taux d'occupation des emplacements par bloc</p>
         </CardHeader>
         <CardContent class="space-y-4">
           <div
-            v-for="market in marketOccupationPagination.pageItems.value"
-            :key="market.id"
+            v-for="block in blockOccupationPagination.pageItems.value"
+            :key="block.id"
             class="space-y-2"
           >
             <div class="flex items-center justify-between text-sm">
-              <span class="font-medium">{{ market.name }}</span>
+              <span class="font-medium">{{ block.name }}</span>
               <span class="text-muted-foreground">
-                {{ market.occupied }}/{{ market.total }}
+                {{ block.occupied }}/{{ block.total }} ({{ block.rate }}%)
               </span>
             </div>
             <div class="h-2.5 bg-muted rounded-full overflow-hidden">
               <div
                 class="h-full bg-primary rounded-full transition-all"
-                :style="{ width: `${market.rate}%` }"
+                :style="{ width: `${block.rate}%` }"
               />
             </div>
           </div>
           <DataTablePagination
-            :current-page="marketOccupationPagination.currentPage.value"
-            :last-page="marketOccupationPagination.lastPage.value"
-            :per-page="marketOccupationPagination.perPage.value"
-            :total="marketOccupationPagination.total.value"
-            :from="marketOccupationPagination.from.value"
-            :to="marketOccupationPagination.to.value"
-            @page-change="marketOccupationPagination.changePage"
-            @per-page-change="marketOccupationPagination.changePerPage"
+            :current-page="blockOccupationPagination.currentPage.value"
+            :last-page="blockOccupationPagination.lastPage.value"
+            :per-page="blockOccupationPagination.perPage.value"
+            :total="blockOccupationPagination.total.value"
+            :from="blockOccupationPagination.from.value"
+            :to="blockOccupationPagination.to.value"
+            @page-change="blockOccupationPagination.changePage"
+            @per-page-change="blockOccupationPagination.changePerPage"
           />
-          <p v-if="!scopedMarketOccupation.length" class="text-sm text-muted-foreground">
-            Aucun marché dans votre périmètre.
+          <p v-if="!scopedBlockOccupation.length" class="text-sm text-muted-foreground">
+            Aucun bloc configuré dans votre périmètre.
           </p>
         </CardContent>
       </Card>

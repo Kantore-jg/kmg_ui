@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 import {
   MapPin,
   LayoutGrid,
@@ -23,25 +23,7 @@ import { PLACE_STATUS } from '../utils/placeStatus.js';
 const { markets, places, blocks } = useApp();
 const { goToTab } = usePublicNavigation();
 
-const selectedMarketId = ref(null);
-
-watch(
-  markets,
-  (items) => {
-    if (!items.length) {
-      selectedMarketId.value = null;
-      return;
-    }
-    if (!selectedMarketId.value || !items.some((m) => sameId(m.id, selectedMarketId.value))) {
-      selectedMarketId.value = items[0].id;
-    }
-  },
-  { immediate: true },
-);
-
-const market = computed(() =>
-  markets.value.find((m) => sameId(m.id, selectedMarketId.value)) || markets.value[0] || null,
-);
+const market = computed(() => markets.value[0] || null);
 
 const marketPlaces = computed(() =>
   places.value.filter((p) => sameId(p.marketId, market.value?.id)),
@@ -148,17 +130,6 @@ function formatCount(value) {
 <template>
   <div class="bg-slate-100/80 min-h-full">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
-      <div v-if="markets.length > 1" class="flex justify-end">
-        <select
-          v-model="selectedMarketId"
-          class="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30"
-        >
-          <option v-for="item in markets" :key="item.id" :value="item.id">
-            {{ item.name }}
-          </option>
-        </select>
-      </div>
-
       <section v-if="market" class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6">
           <div class="lg:col-span-5">

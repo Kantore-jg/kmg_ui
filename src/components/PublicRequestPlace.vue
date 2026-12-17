@@ -7,7 +7,6 @@
 import { ref, computed, watch } from 'vue';
 import { Check, AlertTriangle } from 'lucide-vue-next';
 import { useApp } from '../composables/useApp.js';
-import { findMarketById } from '../utils/categories.js';
 import { fetchBlocks, fetchPlaces } from '../api/services/data.js';
 import { getErrorMessage } from '../api/client.js';
 import { PLACE_STATUS, isPlaceAvailable, placeStatusLabel } from '../utils/placeStatus.js';
@@ -22,7 +21,6 @@ const {
 const candidateName = ref(currentUser.value?.name || '');
 const candidatePhone = ref(currentUser.value?.phone || '');
 const activity = ref('');
-const targetMarketId = ref(markets.value[0]?.id ?? null);
 const selectedBlockId = ref('');
 const selectedPlaceId = ref('');
 const description = ref('');
@@ -33,9 +31,7 @@ const places = ref([]);
 const loadingBlocks = ref(false);
 const loadingPlaces = ref(false);
 
-const selectedMarket = computed(() =>
-  findMarketById(markets.value, targetMarketId.value),
-);
+const selectedMarket = computed(() => markets.value[0] || null);
 
 const selectedPlace = computed(() =>
   places.value.find((p) => String(p.placeId) === String(selectedPlaceId.value)) || null,
@@ -55,7 +51,7 @@ const alreadyHasPlace = computed(() =>
 
 const nameValid = computed(() => candidateName.value.trim().length >= 2);
 const phoneValid = computed(() => candidatePhone.value.trim().length >= 8);
-const marketValid = computed(() => Boolean(targetMarketId.value));
+const marketValid = computed(() => Boolean(selectedMarket.value));
 const blockValid = computed(() => Boolean(selectedBlockId.value));
 const placeValid = computed(() =>
   Boolean(selectedPlaceId.value) && !placeOccupied.value,
@@ -118,28 +114,14 @@ async function loadAvailablePlaces(marketId, blockId) {
   }
 }
 
-watch(
-  markets,
-  (items) => {
-    if (!targetMarketId.value && items.length) {
-      targetMarketId.value = items[0].id;
-    }
-  },
-  { immediate: true },
-);
-
-watch(
-  targetMarketId,
-  (marketId) => {
-    void loadBlocks(marketId);
-  },
-  { immediate: true },
-);
+watch(selectedMarket, (market) => {
+  void loadBlocks(market?.id);
+}, { immediate: true });
 
 watch(
   selectedBlockId,
   (blockId) => {
-    void loadAvailablePlaces(targetMarketId.value, blockId);
+    void loadAvailablePlaces(selectedMarket.value?.id, blockId);
   },
 );
 
@@ -176,14 +158,14 @@ async function handleSubmit(e) {
       merchantName: candidateName.value.trim(),
       merchantPhone: candidatePhone.value.trim(),
       activityType: activity.value.trim(),
-      requestedMarketId: targetMarketId.value,
+      requestedMarketId: selectedMarket.value?.id,
       placeId: Number(selectedPlaceId.value) || selectedPlaceId.value,
       description: description.value.trim(),
     });
     activity.value = '';
     description.value = '';
     selectedPlaceId.value = '';
-    await loadAvailablePlaces(targetMarketId.value, selectedBlockId.value);
+    await loadAvailablePlaces(selectedMarket.value?.id, selectedBlockId.value);
   } finally {
     submitting.value = false;
   }
@@ -269,15 +251,7 @@ async function handleSubmit(e) {
               Marché
             </label>
             <div class="relative">
-              <select
-                v-if="markets.length > 1"
-                v-model="targetMarketId"
-                class="w-full h-10 appearance-none rounded-sm border border-slate-300 bg-white px-3 pr-9 text-sm text-slate-800 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500/30"
-              >
-                <option v-for="m in markets" :key="m.id" :value="m.id">{{ m.name }}</option>
-              </select>
               <input
-                v-else
                 type="text"
                 :value="selectedMarket?.name || 'Aucun marché configuré'"
                 readonly

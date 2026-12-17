@@ -125,14 +125,16 @@ export function useAdminScope() {
     return Math.round((scopedOccupiedPlaces.value / scopedTotalPlaces.value) * 100);
   });
 
-  const scopedMarketOccupation = computed(() =>
-    scopedMarkets.value.map((market) => {
-      const marketPlaces = scopedPlaces.value.filter((p) => p.marketId == market.id);
-      const occupied = marketPlaces.filter((p) => p.status === PLACE_STATUS.OCCUPIED).length;
-      const total = marketPlaces.length;
+  const scopedBlockOccupation = computed(() =>
+    scopedBlocks.value.map((block) => {
+      const blockPlaces = scopedPlaces.value.filter((place) => String(place.blockId) === String(block.id));
+      const total = blockPlaces.length || Number(block.totalPlaces || 0);
+      const occupied = blockPlaces.filter((place) =>
+        [PLACE_STATUS.OCCUPIED, PLACE_STATUS.RESERVED].includes(place.status),
+      ).length;
       return {
-        id: market.id,
-        name: market.name,
+        id: block.id,
+        name: block.name,
         occupied,
         total,
         rate: total ? Math.round((occupied / total) * 100) : 0,
@@ -209,7 +211,7 @@ export function useAdminScope() {
     scopedOccupiedPlaces,
     scopedFreePlaces,
     scopedOccupationRate,
-    scopedMarketOccupation,
+    scopedBlockOccupation,
     scopedWeeklyReceiptActivity,
     scopedReceiptStatusBreakdown,
     findMarket,
