@@ -25,13 +25,10 @@ const { goToTab } = usePublicNavigation();
 
 const market = computed(() => markets.value[0] || null);
 
-const marketPlaces = computed(() =>
-  places.value.filter((p) => sameId(p.marketId, market.value?.id)),
-);
-
-const marketBlocks = computed(() =>
-  blocks.value.filter((b) => sameId(b.marketId, market.value?.id)),
-);
+// The public portal represents the single configured market. Include all rows
+// while legacy databases are being consolidated by the single-market migration.
+const marketPlaces = computed(() => places.value);
+const marketBlocks = computed(() => blocks.value);
 
 const blockStats = computed(() =>
   marketBlocks.value.map((block, index) => {

@@ -180,7 +180,7 @@ async function handleSubmit(e) {
           Nouvelle demande d'emplacement
         </h1>
         <p class="mt-1 text-sm text-slate-500">
-          Sélectionnez un marché, un bloc, puis une place disponible.
+          Choisissez un bloc, puis une place disponible.
         </p>
       </div>
 
